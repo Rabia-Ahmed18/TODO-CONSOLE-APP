@@ -1,0 +1,3 @@
+# Dependencies for Evolutionary Todo Console App
+tabulate>=0.8.10  # For formatted table display
+pytest>=7.0.0     # For unit testing
