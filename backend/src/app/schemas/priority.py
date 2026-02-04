@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from .priority import PriorityEnum
+from ..models.priority import PriorityEnum
 
 
 class PriorityRead(BaseModel):

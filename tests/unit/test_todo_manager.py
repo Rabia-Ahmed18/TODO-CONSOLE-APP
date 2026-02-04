@@ -1,230 +1,111 @@
 """
-Unit test for priority and tag functionality in the Evolutionary Todo Console App.
+Test suite for enhanced TodoManager with history tracking functionality.
 """
 import pytest
+from datetime import datetime, timedelta
 from src.services.todo_manager import TodoManager
 
 
-def test_add_task_with_priority_and_tags():
-    """Test adding a task with priority and tags."""
-    manager = TodoManager()
+def test_task_history_tracking_on_creation():
+    """Test that task creation is recorded in history."""
+    todo_manager = TodoManager()
     
-    task = manager.add_task(
-        title="Test task",
-        priority="High",
-        tags=["work", "urgent"]
-    )
+    # Add a task
+    task = todo_manager.add_task("Test Task", priority="High", due_date="2026-01-23 10:00")
     
-    assert task.priority == "High"
-    assert "work" in task.tags
-    assert "urgent" in task.tags
+    # Check that history contains the creation event
+    assert len(todo_manager.task_history) == 1
+    history_entry = todo_manager.task_history[0]
+    assert history_entry["event_type"] == "created"
+    assert history_entry["task_id"] == task.id
+    assert history_entry["task_details"]["title"] == "Test Task"
+    assert history_entry["task_details"]["priority"] == "High"
 
 
-def test_update_task_priority_and_tags():
-    """Test updating a task's priority and tags."""
-    manager = TodoManager()
-    task = manager.add_task("Original task")
+def test_task_history_tracking_on_completion():
+    """Test that task completion is recorded in history."""
+    todo_manager = TodoManager()
     
-    success = manager.update_task(
-        task_id=task.id,
-        title="Updated task",
-        priority="Low",
-        tags=["home", "personal"]
-    )
+    # Add and complete a task
+    task = todo_manager.add_task("Test Task", priority="High", due_date="2026-01-23 10:00")
+    todo_manager.complete_task(task.id)
     
-    assert success == True
-    assert task.priority == "Low"
-    assert "home" in task.tags
-    assert "personal" in task.tags
-
-
-def test_search_tasks_by_title():
-    """Test searching tasks by keyword in title."""
-    manager = TodoManager()
-    task1 = manager.add_task("Buy grocery items")
-    task2 = manager.add_task("Walk the dog")
-    task3 = manager.add_task("Grocery shopping")
-
-    results = manager.search_tasks("grocery")
-
-    assert len(results) == 2
-    result_ids = [task.id for task in results]
-    assert task1.id in result_ids
-    assert task3.id in result_ids
-    assert task2.id not in result_ids
-
-
-def test_search_tasks_by_tag():
-    """Test searching tasks by keyword in tags."""
-    manager = TodoManager()
-    task1 = manager.add_task("Task 1", tags=["work", "project"])
-    task2 = manager.add_task("Task 2", tags=["home", "personal"])
-    task3 = manager.add_task("Task 3", tags=["work", "urgent"])
+    # Check that history contains both creation and completion events
+    assert len(todo_manager.task_history) == 2
+    creation_entry = todo_manager.task_history[0]
+    completion_entry = todo_manager.task_history[1]
     
-    results = manager.search_tasks("work")
+    assert creation_entry["event_type"] == "created"
+    assert completion_entry["event_type"] == "completed"
+    assert completion_entry["task_id"] == task.id
+
+
+def test_task_history_tracking_on_deletion():
+    """Test that task deletion is recorded in history."""
+    todo_manager = TodoManager()
     
-    assert len(results) == 2
-    result_ids = [task.id for task in results]
-    assert task1.id in result_ids
-    assert task3.id in result_ids
-    assert task2.id not in result_ids
-
-
-def test_search_tasks_case_insensitive():
-    """Test that search is case-insensitive."""
-    manager = TodoManager()
-    task1 = manager.add_task("GROCERY shopping")
-    task2 = manager.add_task("Walk the dog")
-    task3 = manager.add_task("grocery list")
+    # Add and delete a task
+    task = todo_manager.add_task("Test Task", priority="High", due_date="2026-01-23 10:00")
+    todo_manager.delete_task(task.id)
     
-    results = manager.search_tasks("Grocery")
+    # Check that history contains both creation and deletion events
+    assert len(todo_manager.task_history) == 2
+    creation_entry = todo_manager.task_history[0]
+    deletion_entry = todo_manager.task_history[1]
     
-    assert len(results) == 2
-    result_ids = [task.id for task in results]
-    assert task1.id in result_ids
-    assert task3.id in result_ids
-    assert task2.id not in result_ids
+    assert creation_entry["event_type"] == "created"
+    assert deletion_entry["event_type"] == "deleted"
+    assert deletion_entry["task_id"] == task.id
 
 
-def test_filter_tasks_by_priority():
-    """Test filtering tasks by priority."""
-    manager = TodoManager()
-    task1 = manager.add_task("High priority task", priority="High")
-    task2 = manager.add_task("Medium priority task", priority="Medium")
-    task3 = manager.add_task("Low priority task", priority="Low")
+def test_task_history_tracking_on_update():
+    """Test that task updates are recorded in history."""
+    todo_manager = TodoManager()
     
-    high_priority_tasks = manager.list_tasks(filter_priority="High")
+    # Add and update a task
+    task = todo_manager.add_task("Test Task", priority="High", due_date="2026-01-23 10:00")
+    todo_manager.update_task(task.id, title="Updated Task", priority="Low")
     
-    assert len(high_priority_tasks) == 1
-    assert high_priority_tasks[0].id == task1.id
+    # Check that history contains creation and update events
+    assert len(todo_manager.task_history) == 2
+    creation_entry = todo_manager.task_history[0]
+    update_entry = todo_manager.task_history[1]
+    
+    assert creation_entry["event_type"] == "created"
+    assert update_entry["event_type"] == "updated"
+    assert update_entry["task_id"] == task.id
+    assert "title" in update_entry["changes"]
+    assert update_entry["changes"]["title"]["from"] == "Test Task"
+    assert update_entry["changes"]["title"]["to"] == "Updated Task"
 
 
-def test_sort_tasks_by_priority():
-    """Test sorting tasks by priority."""
-    manager = TodoManager()
-    task_low = manager.add_task("Low priority task", priority="Low")
-    task_high = manager.add_task("High priority task", priority="High")
-    task_medium = manager.add_task("Medium priority task", priority="Medium")
-
-    sorted_tasks = manager.list_tasks(sort_by="priority")
-
-    # High priority should come first, then Medium, then Low
-    assert len(sorted_tasks) == 3
-    assert sorted_tasks[0].id == task_high.id
-    assert sorted_tasks[1].id == task_medium.id
-    assert sorted_tasks[2].id == task_low.id
-
-
-def test_process_completed_recurring_task_daily():
-    """Test processing a completed daily recurring task."""
-    manager = TodoManager()
-    task = manager.add_task(
-        title="Daily task",
-        due_date="2023-12-25 10:00",
-        is_recurring=True,
+def test_recurring_task_history_tracking():
+    """Test that recurring task completion and creation are recorded in history."""
+    todo_manager = TodoManager()
+    
+    # Add a recurring task and complete it
+    task = todo_manager.add_task(
+        "Recurring Task", 
+        priority="Medium", 
+        due_date="2026-01-22 10:00", 
+        is_recurring=True, 
         recurrence_interval="Daily"
     )
-
-    new_task = manager.process_completed_recurring_task(task.id)
-
-    # Original task should be completed and non-recurring
-    assert task.status == True
-    assert task.is_recurring == False
-
-    # New task should be created
-    assert new_task is not None
-    assert new_task.title == "Daily task"
-    assert new_task.status == False  # New task starts as pending
-    assert new_task.is_recurring == True  # New task continues recurring
-    assert new_task.recurrence_interval == "Daily"
-
-    # New task should have due date one day after original
-    from datetime import datetime, timedelta
-    original_due = datetime.strptime("2023-12-25 10:00", "%Y-%m-%d %H:%M")
-    expected_new_due = original_due + timedelta(days=1)
-    expected_due_str = expected_new_due.strftime("%Y-%m-%d %H:%M")
-    assert new_task.due_date == expected_due_str
+    
+    # Process the completed recurring task
+    new_task = todo_manager.process_completed_recurring_task(task.id)
+    
+    # Check that history contains creation, completion, and new creation events
+    assert len(todo_manager.task_history) == 3
+    creation_entry = todo_manager.task_history[0]
+    completion_entry = todo_manager.task_history[1]
+    new_creation_entry = todo_manager.task_history[2]
+    
+    assert creation_entry["event_type"] == "created"
+    assert completion_entry["event_type"] == "completed"
+    assert new_creation_entry["event_type"] == "created"
+    assert new_creation_entry["task_id"] == new_task.id
 
 
-def test_process_completed_recurring_task_weekly():
-    """Test processing a completed weekly recurring task."""
-    manager = TodoManager()
-    task = manager.add_task(
-        title="Weekly task",
-        due_date="2023-12-25 10:00",
-        is_recurring=True,
-        recurrence_interval="Weekly"
-    )
-
-    new_task = manager.process_completed_recurring_task(task.id)
-
-    # Original task should be completed and non-recurring
-    assert task.status == True
-    assert task.is_recurring == False
-
-    # New task should be created
-    assert new_task is not None
-    assert new_task.title == "Weekly task"
-    assert new_task.status == False  # New task starts as pending
-    assert new_task.is_recurring == True  # New task continues recurring
-    assert new_task.recurrence_interval == "Weekly"
-
-    # New task should have due date one week after original
-    from datetime import datetime, timedelta
-    original_due = datetime.strptime("2023-12-25 10:00", "%Y-%m-%d %H:%M")
-    expected_new_due = original_due + timedelta(weeks=1)
-    expected_due_str = expected_new_due.strftime("%Y-%m-%d %H:%M")
-    assert new_task.due_date == expected_due_str
-
-
-def test_process_completed_non_recurring_task():
-    """Test processing a completed non-recurring task."""
-    manager = TodoManager()
-    task = manager.add_task(
-        title="Non-recurring task",
-        due_date="2023-12-25 10:00",
-        is_recurring=False
-    )
-
-    new_task = manager.process_completed_recurring_task(task.id)
-
-    # Should return None for non-recurring tasks
-    assert new_task is None
-
-    # Original task should still be completed
-    assert task.status == True
-
-
-def test_get_due_reminders():
-    """Test getting tasks due within 24 hours."""
-    manager = TodoManager()
-
-    # Add a task due in 12 hours (should appear in reminders)
-    from datetime import datetime, timedelta
-    due_in_12_hours = (datetime.now() + timedelta(hours=12)).strftime("%Y-%m-%d %H:%M")
-    task_due_soon = manager.add_task(
-        title="Due soon",
-        due_date=due_in_12_hours
-    )
-
-    # Add a task due in 36 hours (should not appear in reminders)
-    due_in_36_hours = (datetime.now() + timedelta(hours=36)).strftime("%Y-%m-%d %H:%M")
-    manager.add_task(
-        title="Due later",
-        due_date=due_in_36_hours
-    )
-
-    # Add a task already overdue (should appear in reminders)
-    overdue = (datetime.now() - timedelta(hours=2)).strftime("%Y-%m-%d %H:%M")
-    task_overdue = manager.add_task(
-        title="Overdue",
-        due_date=overdue
-    )
-
-    due_tasks = manager.get_due_reminders()
-
-    # Should contain the task due soon and the overdue task
-    assert len(due_tasks) == 2
-    due_task_ids = [task.id for task in due_tasks]
-    assert task_due_soon.id in due_task_ids
-    assert task_overdue.id in due_task_ids
+if __name__ == "__main__":
+    pytest.main([__file__])

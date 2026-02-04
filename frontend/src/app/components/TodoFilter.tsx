@@ -1,3 +1,5 @@
+"use client";
+
 // src/app/components/TodoFilter.tsx
 import React from 'react';
 
@@ -11,8 +13,8 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, setFilter }) => 
     <div className="flex space-x-4">
       <button
         className={`px-3 py-1 rounded-md ${
-          filter === 'all' 
-            ? 'bg-blue-500 text-white' 
+          filter === 'all'
+            ? 'bg-blue-500 text-white'
             : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
         }`}
         onClick={() => setFilter('all')}
@@ -21,8 +23,8 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, setFilter }) => 
       </button>
       <button
         className={`px-3 py-1 rounded-md ${
-          filter === 'active' 
-            ? 'bg-blue-500 text-white' 
+          filter === 'active'
+            ? 'bg-blue-500 text-white'
             : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
         }`}
         onClick={() => setFilter('active')}
@@ -31,8 +33,8 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, setFilter }) => 
       </button>
       <button
         className={`px-3 py-1 rounded-md ${
-          filter === 'completed' 
-            ? 'bg-blue-500 text-white' 
+          filter === 'completed'
+            ? 'bg-blue-500 text-white'
             : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
         }`}
         onClick={() => setFilter('completed')}

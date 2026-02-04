@@ -2,6 +2,7 @@
 Utility functions for date handling, validation, and other common operations
 in the Evolutionary Todo Console App.
 """
+
 from datetime import datetime, timedelta
 import re
 
@@ -20,7 +21,7 @@ def validate_date_format(date_string: str) -> bool:
         return False
 
     # Check if the format matches YYYY-MM-DD HH:MM
-    pattern = r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$'
+    pattern = r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$"
     if not re.match(pattern, date_string):
         return False
 

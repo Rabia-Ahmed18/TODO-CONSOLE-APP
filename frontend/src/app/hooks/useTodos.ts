@@ -1,3 +1,5 @@
+"use client";
+
 // src/app/hooks/useTodos.ts
 import { useState, useEffect } from 'react';
 import { TodoRead, TodoCreate, TodoUpdate } from '../types/todo';
@@ -28,7 +30,7 @@ export const useTodos = () => {
         const response = await todoApi.getTodos(
           (pagination.page - 1) * pagination.limit, // skip
           pagination.limit, // limit
-          filter === 'all' ? undefined : filter, // status
+          filter === 'all' ? undefined : filter === 'active' ? 'pending' : filter, // status
           undefined, // priority
           searchTerm, // search
           sort === 'date' ? 'created_at' : 'priority', // sort_by

@@ -1,3 +1,5 @@
+"use client";
+
 // src/app/components/Priority.tsx
 import React from 'react';
 
@@ -9,7 +11,7 @@ interface PriorityProps {
 export const Priority: React.FC<PriorityProps> = ({ priority, size = 'md' }) => {
   const getPriorityStyles = () => {
     const baseClasses = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium";
-    
+
     switch (priority) {
       case 'high':
         return `${baseClasses} bg-red-100 text-red-800`;

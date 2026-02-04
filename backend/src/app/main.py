@@ -1,11 +1,15 @@
 from fastapi import FastAPI
-from .api.v1.router import api_router
-from .core.config import settings
-from .database.database import engine
+from app.api.v1.router import api_router
+from app.core.config import settings
+from app.database.database import engine
 from sqlmodel import SQLModel
-from .models.todo import Todo  # Import models to register them with SQLModel
-from .models.tag import Tag
-from .models.priority import PriorityEnum
+
+# Import all models to register them with SQLModel and resolve circular dependencies
+# Import all models at once to ensure SQLModel can resolve relationships
+from app.models import priority, tag, base, user, user_preferences, todo
+
+from app.core import error_handlers
+from fastapi.middleware.cors import CORSMiddleware
 
 
 def create_app():
@@ -20,11 +24,23 @@ def create_app():
         redoc_url="/redoc",  # ReDoc
     )
 
+    # Add CORS middleware
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],  # In production, replace with specific origins
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
     # Include API routes
-    app.include_router(settings.api_v1_prefix, router=api_router)
+    app.include_router(api_router, prefix=settings.api_v1_prefix)
+
+    # Add exception handlers
+    error_handlers.add_exception_handlers(app)
 
     @app.on_event("startup")
-    async def on_startup():
+    def on_startup():
         """
         Initialize the database on startup.
         """

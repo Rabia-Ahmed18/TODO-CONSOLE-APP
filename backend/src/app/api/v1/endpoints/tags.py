@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from typing import List
 from sqlmodel import Session, select
-from ..database.database import get_session
-from ..models.tag import Tag
-from ..schemas.tag import TagCreate, TagRead
-from ..services.tag_service import TagService
+from app.database.database import get_session
+from app.models.tag import Tag
+from app.schemas.tag import TagCreate, TagRead
+from app.services.tag_service import TagService
 
 router = APIRouter()
 
@@ -21,8 +21,11 @@ def create_tag(
         # Use the service to create the tag
         db_tag = TagService.create_tag(session, tag)
 
+        # Convert the SQLModel instance to a dictionary, excluding relationships to prevent circular reference
+        tag_dict = db_tag.model_dump(exclude={'todos'})
+
         # Create the response object
-        return TagRead.model_validate(db_tag)
+        return TagRead(**tag_dict)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -39,5 +42,5 @@ def read_tags(
     # Use the service to get tags
     tags = TagService.get_tags(session, skip, limit)
 
-    # Convert to response model
-    return [TagRead.model_validate(tag) for tag in tags]
+    # Convert to response model, excluding relationships to prevent circular reference
+    return [TagRead(**tag.model_dump(exclude={'todos'})) for tag in tags]

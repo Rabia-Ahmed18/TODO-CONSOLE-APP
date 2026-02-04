@@ -2,9 +2,11 @@ from sqlmodel import SQLModel, Field, Relationship
 from typing import TYPE_CHECKING, List, Optional
 from datetime import datetime
 import enum
+from .base import TodoTagLink
 
 if TYPE_CHECKING:
-    from .tag import TodoTagLink
+    from .tag import Tag
+    from .user import User
 
 
 # Define the Priority enum
@@ -30,13 +32,9 @@ class Todo(TodoBase, table=True):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow, sa_column_kwargs={"onupdate": datetime.utcnow})
 
+    # Relationship to user who owns the todo
+    user_id: int = Field(foreign_key="users.id")
+    user: "User" = Relationship(back_populates="todos")
+
     # Relationship to tags through the link table
-    tags: List["Tag"] = Relationship(back_populates="todos", link_model="TodoTagLink")
-
-
-# Create the link table for the many-to-many relationship
-class TodoTagLink(SQLModel, table=True):
-    __tablename__ = "todo_tag_link"
-    
-    todo_id: int = Field(foreign_key="todos.id", primary_key=True)
-    tag_id: int = Field(foreign_key="tags.id", primary_key=True)
+    tags: List["Tag"] = Relationship(back_populates="todos", link_model=TodoTagLink)

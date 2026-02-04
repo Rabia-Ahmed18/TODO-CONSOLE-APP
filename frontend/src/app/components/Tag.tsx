@@ -1,3 +1,5 @@
+"use client";
+
 // src/app/components/Tag.tsx
 import React from 'react';
 

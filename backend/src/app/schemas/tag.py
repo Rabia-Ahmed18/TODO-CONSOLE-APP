@@ -22,9 +22,4 @@ class TagUpdate(BaseModel):
 class TagRead(TagBase):
     id: int
     created_at: datetime
-    todos: List['TodoReadMinimal'] = []
-
-
-# For handling circular import
-from .todo import TodoReadMinimal  # noqa: F401
-TagRead.update_forward_refs()
+    # Leave out the todos field to avoid circular reference

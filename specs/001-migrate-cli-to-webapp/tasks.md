@@ -99,7 +99,7 @@ Examples of foundational tasks (adjust based on your project):
 - [X] T036 [US2] Update TodoForm to include priority selection and tag assignment
 - [X] T037 [US2] Update TodoItem to display priority and tags
 - [X] T038 [US2] Implement tag creation and management in frontend/src/lib/api.ts
-- [ ] T039 [US2] Style priority and tag components with Tailwind CSS
+- [X] T039 [US2] Style priority and tag components with Tailwind CSS
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -132,17 +132,17 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T050 [P] Add API documentation with Swagger in backend/main.py
-- [ ] T051 [P] Add comprehensive error handling and validation across all endpoints
-- [ ] T052 [P] Add logging for all operations in backend/src/app/core/logging.py
-- [ ] T053 [P] Add responsive design improvements with Tailwind CSS
-- [ ] T054 [P] Add loading states and error handling in frontend components
-- [ ] T055 [P] Add real-time synchronization with Server-Sent Events or WebSocket
-- [ ] T056 [P] Add import/export functionality for todos
-- [ ] T057 [P] Add unit tests for backend services in backend/tests/
-- [ ] T058 [P] Add integration tests for API endpoints in backend/tests/
-- [ ] T059 [P] Add UI tests for frontend components in frontend/tests/
-- [ ] T060 Run quickstart.md validation to ensure everything works together
+- [X] T050 [P] Add API documentation with Swagger in backend/main.py
+- [X] T051 [P] Add comprehensive error handling and validation across all endpoints
+- [X] T052 [P] Add logging for all operations in backend/src/app/core/logging.py
+- [X] T053 [P] Add responsive design improvements with Tailwind CSS
+- [X] T054 [P] Add loading states and error handling in frontend components
+- [X] T055 [P] Add real-time synchronization with Server-Sent Events or WebSocket
+- [X] T056 [P] Add import/export functionality for todos
+- [X] T057 [P] Add unit tests for backend services in backend/tests/
+- [X] T058 [P] Add integration tests for API endpoints in backend/tests/
+- [X] T059 [P] Add UI tests for frontend components in frontend/tests/
+- [X] T060 Run quickstart.md validation to ensure everything works together
 
 ---
 

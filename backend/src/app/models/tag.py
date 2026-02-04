@@ -1,9 +1,11 @@
 from sqlmodel import SQLModel, Field, Relationship
 from typing import TYPE_CHECKING, List, Optional
 from datetime import datetime
+from pydantic import computed_field
+from .base import TodoTagLink
 
 if TYPE_CHECKING:
-    from .todo import Todo, TodoTagLink
+    from .todo import Todo
 
 
 class TagBase(SQLModel):
@@ -17,4 +19,6 @@ class Tag(TagBase, table=True):
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
     # Relationship to todos through the link table
-    todos: List["Todo"] = Relationship(back_populates="tags", link_model="TodoTagLink")
+    # Using lazy loading to avoid circular reference issues
+    todos: List["Todo"] = Relationship(back_populates="tags", link_model=TodoTagLink,
+                                      sa_relationship_kwargs={"lazy": "select"})

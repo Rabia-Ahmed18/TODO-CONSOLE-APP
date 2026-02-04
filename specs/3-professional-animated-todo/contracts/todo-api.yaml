@@ -1,0 +1,179 @@
+# API Contract: Professional Animated Todo App
+
+## Overview
+This document defines the extended REST API contracts for the Professional Animated Todo Application, building upon the existing API with additional endpoints for UI/UX preferences.
+
+## Base URL
+`https://api.todoapp.com/v1` (production)
+`http://localhost:8000/v1` (development)
+
+## Authentication
+All endpoints except authentication endpoints require a valid JWT token in the Authorization header:
+```
+Authorization: Bearer <jwt_token>
+```
+
+## Common Response Format
+
+### Success Response
+```json
+{
+  "success": true,
+  "data": { /* response data */ },
+  "message": "Optional message"
+}
+```
+
+### Error Response
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable error message"
+  }
+}
+```
+
+## Extended Endpoints
+
+### Preferences Endpoints
+
+#### GET /preferences
+Retrieve the current user's UI/UX preferences.
+
+**Headers**:
+```
+Authorization: Bearer <valid_jwt_token>
+```
+
+**Response (200 OK)**:
+```json
+{
+  "success": true,
+  "data": {
+    "preferences": {
+      "id": "uuid-string",
+      "user_id": "uuid-string",
+      "theme": "dark",
+      "animations_enabled": true,
+      "reduced_motion": false,
+      "font_size": "normal",
+      "high_contrast": false,
+      "created_at": "2023-01-01T00:00:00Z",
+      "updated_at": "2023-01-01T00:00:00Z"
+    }
+  }
+}
+```
+
+**Authorization Errors**:
+- 401: Invalid or missing token
+- 404: Preferences not found for user
+
+#### PUT /preferences
+Update the current user's UI/UX preferences.
+
+**Headers**:
+```
+Authorization: Bearer <valid_jwt_token>
+Content-Type: application/json
+```
+
+**Request Body**:
+```json
+{
+  "theme": "dark",
+  "animations_enabled": true,
+  "reduced_motion": false,
+  "font_size": "normal",
+  "high_contrast": false
+}
+```
+
+**Response (200 OK)**:
+```json
+{
+  "success": true,
+  "data": {
+    "preferences": {
+      "id": "uuid-string",
+      "user_id": "uuid-string",
+      "theme": "dark",
+      "animations_enabled": true,
+      "reduced_motion": false,
+      "font_size": "normal",
+      "high_contrast": false,
+      "created_at": "2023-01-01T00:00:00Z",
+      "updated_at": "2023-01-02T00:00:00Z"
+    }
+  }
+}
+```
+
+**Validation Errors**:
+- 400: Invalid preference values
+- 401: Invalid or missing token
+
+#### POST /preferences
+Create UI/UX preferences for the current user.
+
+**Headers**:
+```
+Authorization: Bearer <valid_jwt_token>
+Content-Type: application/json
+```
+
+**Request Body**:
+```json
+{
+  "theme": "dark",
+  "animations_enabled": true,
+  "reduced_motion": false,
+  "font_size": "normal",
+  "high_contrast": false
+}
+```
+
+**Response (201 Created)**:
+```json
+{
+  "success": true,
+  "data": {
+    "preferences": {
+      "id": "uuid-string",
+      "user_id": "uuid-string",
+      "theme": "dark",
+      "animations_enabled": true,
+      "reduced_motion": false,
+      "font_size": "normal",
+      "high_contrast": false,
+      "created_at": "2023-01-01T00:00:00Z",
+      "updated_at": "2023-01-01T00:00:00Z"
+    }
+  }
+}
+```
+
+**Validation Errors**:
+- 400: Invalid preference values
+- 401: Invalid or missing token
+- 409: Preferences already exist for user
+
+## Existing Endpoints (Unchanged)
+
+All existing endpoints from the base todo application remain the same:
+- Authentication endpoints (register, login, logout)
+- Todo endpoints (GET, POST, PUT, PATCH, DELETE for /todos)
+- All existing functionality preserved
+
+## Error Codes
+
+| Code | HTTP Status | Description |
+|------|-------------|-------------|
+| AUTH_001 | 401 | Unauthorized - Invalid or missing token |
+| AUTH_002 | 403 | Forbidden - Insufficient permissions |
+| AUTH_003 | 409 | Conflict - Resource already exists |
+| VALIDATION_001 | 400 | Bad Request - Validation error |
+| RESOURCE_001 | 404 | Not Found - Resource does not exist |
+| SERVER_001 | 500 | Internal Server Error - Unexpected error |

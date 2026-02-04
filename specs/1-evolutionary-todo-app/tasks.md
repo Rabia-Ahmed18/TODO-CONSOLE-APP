@@ -31,7 +31,7 @@ description: "Task list template for feature implementation"
 
 - [x] T001 Create project structure per implementation plan
 - [x] T002 Initialize Python project with requirements.txt
-- [ ] T003 [P] Configure linting and formatting tools (flake8, black)
+- [x] T003 [P] Configure linting and formatting tools (flake8, black)
 
 ---
 
@@ -130,12 +130,12 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T032 [P] Documentation updates in docs/
-- [ ] T033 Code cleanup and refactoring
-- [ ] T034 Performance optimization across all stories
-- [ ] T035 [P] Additional unit tests (if requested) in tests/unit/
-- [ ] T036 Security hardening
-- [ ] T037 Run quickstart.md validation
+- [x] T032 [P] Documentation updates in docs/
+- [x] T033 Code cleanup and refactoring
+- [x] T034 Performance optimization across all stories
+- [x] T035 [P] Additional unit tests (if requested) in tests/unit/
+- [x] T036 Security hardening
+- [x] T037 Run quickstart.md validation
 
 ---
 

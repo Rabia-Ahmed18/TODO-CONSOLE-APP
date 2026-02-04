@@ -12,8 +12,55 @@
 - Q: Should due dates include time information or just dates, and how should timezones be handled? → A: Date with time in format YYYY-MM-DD HH:MM
 - Q: Should the original recurring task be kept in the list after completion, or should it be replaced by the new instance? → A: Original recurring task is kept but marked as completed, new instance created separately
 - Q: How should the search functionality handle case sensitivity and matching? → A: Full-text search across all task fields
+### Session 2026-01-14
+- Q: Should we define exact command syntax and behavior for all CLI commands to ensure consistent user experience? → A: Yes, specify exact command syntax and behavior for all CLI commands
+
+### Command Syntax Definition
+
+The following command syntax will be implemented for the CLI interface:
+
+- `add "task title" --p [priority] --t [tag] --due [date] --recur [interval]` - Add a new task with optional parameters
+- `list` or `view` - Display all tasks in a formatted table
+- `list --filter [status|priority]` or `view --filter [status|priority]` - Filter tasks by status or priority
+- `list --sort [priority|id]` or `view --sort [priority|id]` - Sort tasks by priority or ID
+- `search [keyword]` - Search tasks using full-text search across all fields
+- `update [id] "new title"` - Update an existing task's title
+- `done [id]` or `complete [id]` - Mark a task as completed
+- `undone [id]` or `incomplete [id]` - Mark a task as incomplete
+- `delete [id]` - Remove a task by ID
+- `exit` or `quit` - Exit the application
 
 ## User Scenarios & Testing *(mandatory)*
+
+### Persistence Requirement Clarification
+
+- Q: Should the application persist data between sessions using a simple file format like JSON? → A: Yes, implement file-based persistence (JSON, pickle, etc.) to save data between sessions
+
+### Confirmation Requirement Clarification
+
+- Q: Should the application require confirmation before deleting a task to prevent accidental data loss? → A: Yes, require confirmation for delete operations to prevent accidental data loss
+
+### Undo Functionality Clarification
+
+- Q: Should the application include undo functionality to reverse the most recent action? → A: Yes, implement undo functionality for the most recent action (add, update, delete, complete)
+
+### Import/Export Functionality Clarification
+
+- Q: Should the application support importing and exporting tasks to share data between different instances or users? → A: Yes, support importing and exporting tasks in JSON format
+
+### Persistence Requirements
+
+- The application MUST save all tasks to a JSON file when exiting
+- The application MUST load existing tasks from the JSON file when starting up
+- The default filename for persistence will be "tasks.json" in the application directory
+- The application MUST handle file read/write errors gracefully
+
+### Session 2026-02-03
+- Q: How should the application handle error messages and validation feedback to users? → A: Provide detailed error messages with specific validation feedback
+- Q: Is authentication required for this application? → A: No authentication needed for single-user local app
+- Q: What level of logging and debugging capability should be implemented? → A: Basic operation logging to console/file
+- Q: Should the application include backup functionality for data protection? → A: Automatic backup of data file before major operations
+- Q: What performance target should the application meet regarding task capacity? → A: Handle up to 10,000 tasks efficiently
 
 ### User Story 1 - Basic Task Management (Priority: P1)
 
@@ -91,6 +138,18 @@ As a user, I want due dates, reminders, and recurring tasks so that I can manage
 - **FR-014**: System MUST create new task instances when recurring tasks are completed, while keeping the original marked as completed
 - **FR-015**: System MUST handle invalid inputs gracefully with appropriate error messages
 - **FR-016**: System MUST assign sequential auto-incrementing integer IDs starting from 1 to tasks
+- **FR-017**: System MUST require user confirmation before deleting a task to prevent accidental data loss
+- **FR-018**: System MUST provide an undo functionality to reverse the most recent action (add, update, delete, complete)
+- **FR-019**: System MUST support importing tasks from a JSON file
+- **FR-020**: System MUST support exporting tasks to a JSON file
+
+### Non-Functional Requirements
+
+- **NFR-001**: System MUST provide detailed error messages with specific validation feedback to users (e.g., "Invalid date format, expected YYYY-MM-DD HH:MM")
+- **NFR-002**: System MUST implement basic operation logging to console/file for debugging purposes
+- **NFR-003**: System MUST perform automatic backup of data file before major operations to protect user data
+- **NFR-004**: System MUST handle up to 10,000 tasks efficiently without significant performance degradation
+- **NFR-005**: System MUST NOT require authentication as it's designed for single-user local use
 
 ### Key Entities
 

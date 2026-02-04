@@ -1,0 +1,522 @@
+openapi: 3.0.1
+info:
+  title: Todo API
+  description: API for managing todos and tags with fixed relationship issues
+  version: 1.0.0
+paths:
+  /api/v1/todos:
+    get:
+      summary: Get all todos
+      description: Retrieve a paginated list of todos for the authenticated user
+      parameters:
+        - name: skip
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: Number of records to skip for pagination
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+          description: Maximum number of records to return
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [completed, pending, all]
+          description: Filter todos by completion status
+        - name: priority
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Low, Medium, High]
+          description: Filter todos by priority level
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Search term for title or description
+        - name: sort_by
+          in: query
+          required: false
+          schema:
+            type: string
+            default: created_at
+            enum: [created_at, updated_at, priority, due_date]
+          description: Field to sort results by
+        - name: sort_order
+          in: query
+          required: false
+          schema:
+            type: string
+            default: desc
+            enum: [asc, desc]
+          description: Sort order (ascending or descending)
+      responses:
+        '200':
+          description: Successful response with todos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      todos:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/TodoReadMinimal'
+                      pagination:
+                        $ref: '#/components/schemas/PaginationInfo'
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Create a new todo
+      description: Create a new todo item for the authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoCreate'
+      responses:
+        '200':
+          description: Todo created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      todo:
+                        $ref: '#/components/schemas/TodoRead'
+        '400':
+          description: Bad request - Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/todos/{todo_id}:
+    get:
+      summary: Get a specific todo
+      description: Retrieve a specific todo by ID for the authenticated user
+      parameters:
+        - name: todo_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID of the todo to retrieve
+      responses:
+        '200':
+          description: Successful response with the todo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      todo:
+                        $ref: '#/components/schemas/TodoRead'
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Todo not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Update a todo
+      description: Update an existing todo for the authenticated user
+      parameters:
+        - name: todo_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID of the todo to update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoUpdate'
+      responses:
+        '200':
+          description: Todo updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      todo:
+                        $ref: '#/components/schemas/TodoRead'
+        '400':
+          description: Bad request - Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Todo not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Delete a todo
+      description: Delete a specific todo for the authenticated user
+      parameters:
+        - name: todo_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID of the todo to delete
+      responses:
+        '200':
+          description: Todo deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Todo deleted successfully"
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Todo not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/todos/{todo_id}/toggle-complete:
+    patch:
+      summary: Toggle todo completion status
+      description: Toggle the completion status of a specific todo for the authenticated user
+      parameters:
+        - name: todo_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID of the todo to toggle
+      responses:
+        '200':
+          description: Todo completion status toggled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      todo:
+                        $ref: '#/components/schemas/TodoRead'
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Todo not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/tags:
+    get:
+      summary: Get all tags
+      description: Retrieve a list of tags for the authenticated user
+      responses:
+        '200':
+          description: Successful response with tags
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      tags:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/TagRead'
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Create a new tag
+      description: Create a new tag for the authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagCreate'
+      responses:
+        '200':
+          description: Tag created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      tag:
+                        $ref: '#/components/schemas/TagRead'
+        '400':
+          description: Bad request - Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    TodoBase:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+          maxLength: 1000
+        completed:
+          type: boolean
+          default: false
+        priority:
+          type: string
+          enum: [Low, Medium, High]
+          default: Medium
+        due_date:
+          type: string
+          format: date-time
+          nullable: true
+        tag_ids:
+          type: array
+          items:
+            type: integer
+          description: IDs of tags to associate with the todo
+      required:
+        - title
+
+    TodoCreate:
+      allOf:
+        - $ref: '#/components/schemas/TodoBase'
+
+    TodoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+          maxLength: 1000
+        completed:
+          type: boolean
+        priority:
+          type: string
+          enum: [Low, Medium, High]
+        due_date:
+          type: string
+          format: date-time
+          nullable: true
+        tag_ids:
+          type: array
+          items:
+            type: integer
+          description: IDs of tags to associate with the todo
+
+    TodoRead:
+      allOf:
+        - $ref: '#/components/schemas/TodoBase'
+        - type: object
+          properties:
+            id:
+              type: integer
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+            user_id:
+              type: integer
+            tags:
+              type: array
+              items:
+                $ref: '#/components/schemas/TagRead'
+
+    TodoReadMinimal:
+      allOf:
+        - $ref: '#/components/schemas/TodoBase'
+        - type: object
+          properties:
+            id:
+              type: integer
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+            user_id:
+              type: integer
+            tags:
+              type: array
+              items:
+                $ref: '#/components/schemas/TagReadMinimal'
+
+    TagBase:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+      required:
+        - name
+
+    TagCreate:
+      allOf:
+        - $ref: '#/components/schemas/TagBase'
+
+    TagRead:
+      allOf:
+        - $ref: '#/components/schemas/TagBase'
+        - type: object
+          properties:
+            id:
+              type: integer
+            created_at:
+              type: string
+              format: date-time
+
+    TagReadMinimal:
+      allOf:
+        - $ref: '#/components/schemas/TagBase'
+        - type: object
+          properties:
+            id:
+              type: integer
+
+    PaginationInfo:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        total_pages:
+          type: integer
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string

@@ -1,6 +1,8 @@
+"use client";
+
 // src/app/components/TodoItem.tsx
 import React from 'react';
-import { TodoRead } from '../../../types/todo';
+import { TodoRead } from '../types/todo';
 import { Priority } from './Priority';
 import { Tag } from './Tag';
 

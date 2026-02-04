@@ -1,8 +1,10 @@
+"use client";
+
 // src/app/components/TodoForm.tsx
 import React, { useState, useEffect } from 'react';
-import { useTodos } from '../../hooks/useTodos';
-import { todoApi } from '../../lib/api';
-import { TagRead } from '../../types/todo';
+import { useTodos } from '../hooks/useTodos';
+import { todoApi } from '../lib/api';
+import { TagRead } from '../types/todo';
 
 export const TodoForm: React.FC = () => {
   const { addTodo } = useTodos();
@@ -25,6 +27,8 @@ export const TodoForm: React.FC = () => {
         setAllTags(response.data || []);
       } catch (error) {
         console.error('Error fetching tags:', error);
+        // Optionally show a user-friendly message
+        alert(`Failed to load tags: ${(error as Error).message}`);
       }
     };
 
@@ -198,3 +202,4 @@ export const TodoForm: React.FC = () => {
     </form>
   );
 };
+

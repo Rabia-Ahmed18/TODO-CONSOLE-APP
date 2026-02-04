@@ -31,9 +31,11 @@ class TodoUpdate(BaseModel):
 # Schema for reading a Todo
 class TodoRead(TodoBase):
     id: int
+    user_id: int
     created_at: datetime
     updated_at: datetime
-    tags: List['TagRead'] = []
+    # Temporarily leave out the tags field to avoid circular import
+    # tags: List['TagRead'] = []
 
 
 # Schema for reading a Todo with minimal data (for list views)
@@ -45,7 +47,10 @@ class TodoReadMinimal(BaseModel):
     due_date: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
-    tags: List['TagRead'] = []
+    user_id: int  # Include user_id as it's needed
+    tag_ids: List[int] = []  # Include tag IDs to avoid circular reference
+    # Temporarily leave out the tags field to avoid circular import
+    # tags: List['TagRead'] = []
 
 
 # Response model for paginated todos
