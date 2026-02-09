@@ -8,10 +8,11 @@ engine = create_engine(
     echo=settings.db_echo,  # Set to True to see SQL queries in logs
     pool_pre_ping=True,     # Verify connections before use
     pool_recycle=300,       # Recycle connections after 5 minutes
-    pool_size=20,           # Number of connection pools
-    max_overflow=30,        # Additional connections beyond pool_size
-    pool_timeout=30,        # Timeout for getting a connection from the pool
+    pool_size=5,            # Reduced pool size to avoid potential issues
+    max_overflow=10,        # Reduced overflow
+    pool_timeout=10,        # Reduced timeout
     pool_reset_on_return='commit',  # Reset connection on return to pool
+    connect_args={"check_same_thread": False}  # Allow multi-thread access for SQLite
 )
 
 def get_session() -> Generator[Session, None, None]:

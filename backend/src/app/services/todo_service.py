@@ -55,8 +55,8 @@ class TodoService:
         Retrieve a specific todo by ID for a specific user.
         """
         # Get the todo and ensure it belongs to the user
-        # Use selectinload to efficiently load tags without circular references
-        statement = select(Todo).options(selectinload(Todo.tags)).where(Todo.id == todo_id, Todo.user_id == user_id)
+        # Don't load the tags relationship to avoid circular references
+        statement = select(Todo).where(Todo.id == todo_id, Todo.user_id == user_id)
         return session.exec(statement).first()
 
     @staticmethod
@@ -147,13 +147,30 @@ class TodoService:
         total_count = session.exec(count_query).one()
 
         # Construct response with tag IDs to avoid circular references
+        # First, get all tag links for the todos in a single query
+        if todos:
+            todo_ids = [todo.id for todo in todos]
+            tag_links_result = session.exec(
+                select(TodoTagLink).where(TodoTagLink.todo_id.in_(todo_ids))
+            ).all()
+
+            # Create a mapping from todo_id to list of tag_ids
+            todo_tag_map = {}
+            for link in tag_links_result:
+                if link.todo_id not in todo_tag_map:
+                    todo_tag_map[link.todo_id] = []
+                todo_tag_map[link.todo_id].append(link.tag_id)
+        else:
+            todo_tag_map = {}
+
         result = []
         for todo in todos:
             todo_dict = todo.model_dump()
             # Add tag IDs instead of full tag objects to avoid circular reference
-            todo_dict["tag_ids"] = [tag.id for tag in todo.tags]
+            todo_dict["tag_ids"] = todo_tag_map.get(todo.id, [])
             # Remove the full tags object to prevent circular reference
-            del todo_dict["tags"]
+            if "tags" in todo_dict:
+                del todo_dict["tags"]
             result.append(todo_dict)
 
         return result, total_count
